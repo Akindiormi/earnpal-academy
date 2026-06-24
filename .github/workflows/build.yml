@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Build Signed Release APK
+    name: Build Signed Release
     runs-on: ubuntu-latest
 
     steps:
@@ -36,57 +36,31 @@ jobs:
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/earnpal-keystore.p12
 
-      - name: Build signed APK
+      - name: Create key.properties
         run: |
-          flutter build apk --release \
-            --no-tree-shake-icons \
-            --dart-define=FLUTTER_BUILD_MODE=release
-        env:
-          KEY_STORE_PATH: earnpal-keystore.p12
-          KEY_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          cat > android/key.properties << EOF
+          storePassword=${{ secrets.STORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=earnpal-keystore.p12
+          EOF
+
+      - name: Build signed APK
+        run: flutter build apk --release --no-tree-shake-icons
 
       - name: Build signed AAB
-        run: |
-          flutter build appbundle --release \
-            --no-tree-shake-icons
-        env:
-          KEY_STORE_PATH: earnpal-keystore.p12
-          KEY_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-
-      - name: Sign APK
-        uses: r0adkll/sign-android-release@v1
-        id: sign_apk
-        with:
-          releaseDirectory: build/app/outputs/flutter-apk
-          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
-          alias: ${{ secrets.KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.STORE_PASSWORD }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
-
-      - name: Sign AAB
-        uses: r0adkll/sign-android-release@v1
-        id: sign_aab
-        with:
-          releaseDirectory: build/app/outputs/bundle/release
-          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
-          alias: ${{ secrets.KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.STORE_PASSWORD }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
+        run: flutter build appbundle --release --no-tree-shake-icons
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
           name: earnpal-signed-apk
-          path: ${{ steps.sign_apk.outputs.signedReleaseFile }}
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
           name: earnpal-signed-aab
-          path: ${{ steps.sign_aab.outputs.signedReleaseFile }}
+          path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30
