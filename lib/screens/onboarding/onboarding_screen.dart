@@ -464,7 +464,7 @@ class _Page3State extends State<_Page3> with SingleTickerProviderStateMixin {
             )),
             const Spacer(),
             PrimaryBtn(label: 'Next',
-                icon: Icons.arrow_forward_rounded, onTap: onNext),
+                icon: Icons.arrow_forward_rounded, onTap: widget.onNext),
           ],
         ),
       ),
