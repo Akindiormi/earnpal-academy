@@ -9,578 +9,568 @@ import '../auth/auth_screens.dart';
 const _kWebsite = 'https://earnpalsolutions.com';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+ const ProfileScreen({super.key});
+ @override
+ State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  Map<String, dynamic> _user = {};
-  bool _loading = true;
+ Map<String, dynamic> _user = {};
+ bool _loading = true;
 
-  @override
-  void initState() { super.initState(); _load(); }
+ @override
+ void initState() { super.initState(); _load(); }
 
-  Future<void> _load() async {
-    final user = await UserService.getUser();
-    setState(() { _user = user; _loading = false; });
-  }
+ @override
+ void didChangeDependencies() {
+ super.didChangeDependencies();
+ _load();
+ }
 
-  @override
-  Widget build(BuildContext context) {
-    if (_loading) {
-      return const Scaffold(
-        backgroundColor: AppColors.bg,
-        body: Center(child: CircularProgressIndicator(
-            color: AppColors.purple500)),
-      );
-    }
+ Future<void> _load() async {
+ final user = await UserService.getUser();
+ if (mounted) setState(() { _user = user; _loading = false; });
+ }
 
-    final name     = _user['name'] as String? ?? 'Learner';
-    final email    = _user['email'] as String? ?? '';
-    final bio      = _user['bio'] as String? ?? '';
-    final xp       = _user['xp'] as int? ?? 0;
-    final streak   = _user['streak'] as int? ?? 0;
-    final badges   = List<String>.from(_user['badges'] ?? []);
-    final lessons  = (_user['lessonsRead'] as List?)?.length ?? 0;
-    final avatar   = _user['avatarIndex'] as int? ?? 0;
+ @override
+ Widget build(BuildContext context) {
+ if (_loading) {
+ return const Scaffold(
+ backgroundColor: AppColors.bg,
+ body: Center(child: CircularProgressIndicator(
+ color: AppColors.purple500)),
+ );
+ }
 
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          // Header
-          SliverToBoxAdapter(
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Row(
-                  children: [
-                    Text('Profile',
-                        style: AppTypography.h1()
-                            .copyWith(fontWeight: FontWeight.w800)),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(Icons.settings_outlined,
-                          color: AppColors.textSecondary),
-                      onPressed: () => _showSettings(context),
-                      tooltip: 'Settings',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+ final name = _user['name'] as String? ?? 'Learner';
+ final email = _user['email'] as String? ?? '';
+ final bio = _user['bio'] as String? ?? '';
+ final xp = _user['xp'] as int? ?? 0;
+ final streak = _user['streak'] as int? ?? 0;
+ final badges = List<String>.from(_user['badges'] ?? []);
+ final lessons = (_user['lessonsRead'] as List?)?.length ?? 0;
+ final avatar = _user['avatarIndex'] as int? ?? 0;
 
-          // Profile card
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            sliver: SliverToBoxAdapter(
-              child: AppCard(
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        // Avatar
-                        Container(
-                          width: 64, height: 64,
-                          decoration: BoxDecoration(
-                            color: kAvatars[avatar]['color'] as Color,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                                color: AppColors.purple400, width: 2),
-                          ),
-                          child: Icon(
-                              kAvatars[avatar]['icon'] as IconData,
-                              color: Colors.white, size: 32),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(name, style: AppTypography.h3()),
-                              if (email.isNotEmpty)
-                                Text(email,
-                                    style: AppTypography.bodyMd()),
-                              if (bio.isNotEmpty)
-                                Text(bio,
-                                    style: AppTypography.bodyMd(),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right_rounded,
-                            color: AppColors.textMuted, size: 20),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    // Manage learning journey subtitle
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.bgElevated,
-                        borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusSm),
-                      ),
-                      child: Text(
-                        'Manage your learning journey',
-                        style: AppTypography.caption(),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+ return Scaffold(
+ backgroundColor: AppColors.bg,
+ body: CustomScrollView(
+ physics: const BouncingScrollPhysics(),
+ slivers: [
+ // Header
+ SliverToBoxAdapter(
+ child: SafeArea(
+ child: Padding(
+ padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+ child: Row(
+ children: [
+ Text('Profile',
+ style: AppTypography.h1()
+ .copyWith(fontWeight: FontWeight.w800)),
+ const Spacer(),
+ IconButton(
+ icon: const Icon(Icons.settings_outlined,
+ color: AppColors.textSecondary),
+ onPressed: () => _showSettings(context),
+ tooltip: 'Settings',
+ ),
+ ],
+ ),
+ ),
+ ),
+ ),
 
-          // Statistics
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text('Statistics', style: AppTypography.h3()),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: () {},
-                        child: Text('View all',
-                            style: AppTypography.label(
-                                color: AppColors.purple400)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      StatChip(icon: Icons.bolt_rounded,
-                          value: '$xp',
-                          label: 'Total XP',
-                          gradient: AppColors.xpGradient),
-                      const SizedBox(width: 8),
-                      StatChip(icon: Icons.local_fire_department_rounded,
-                          value: '$streak',
-                          label: 'Day Streak',
-                          gradient: AppColors.streakGradient),
-                      const SizedBox(width: 8),
-                      StatChip(icon: Icons.menu_book_rounded,
-                          value: '$lessons',
-                          label: 'Courses',
-                          gradient: AppColors.primaryGradient),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
+ // Profile card
+ SliverPadding(
+ padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+ sliver: SliverToBoxAdapter(
+ child: AppCard(
+ child: Column(
+ children: [
+ Row(
+ children: [
+ // Avatar
+ Container(
+ width: 64, height: 64,
+ decoration: BoxDecoration(
+ color: kAvatars[avatar]['color'] as Color,
+ shape: BoxShape.circle,
+ border: Border.all(
+ color: AppColors.purple400, width: 2),
+ ),
+ child: Icon(
+ kAvatars[avatar]['icon'] as IconData,
+ color: Colors.white, size: 32),
+ ),
+ const SizedBox(width: 14),
+ Expanded(
+ child: Column(
+ crossAxisAlignment: CrossAxisAlignment.start,
+ children: [
+ Text(name, style: AppTypography.h3()),
+ if (email.isNotEmpty)
+ Text(email,
+ style: AppTypography.bodyMd()),
+ if (bio.isNotEmpty)
+ Text(bio,
+ style: AppTypography.bodyMd(),
+ maxLines: 2,
+ overflow: TextOverflow.ellipsis),
+ ],
+ ),
+ ),
+ const Icon(Icons.chevron_right_rounded,
+ color: AppColors.textMuted, size: 20),
+ ],
+ ),
 
-          // XP Progress
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            sliver: SliverToBoxAdapter(
-              child: XPProgressBar(xp: xp),
-            ),
-          ),
+ ],
+ ),
+ ),
+ ),
+ ),
 
-          // Achievements
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text('Achievements', style: AppTypography.h3()),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: () {},
-                        child: Text('View all',
-                            style: AppTypography.label(
-                                color: AppColors.purple400)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  badges.isEmpty
-                      ? AppCard(
-                          child: EmptyState(
-                            icon: Icons.emoji_events_outlined,
-                            title: 'No badges yet',
-                            subtitle:
-                                'Complete lessons to earn your first badge!',
-                          ),
-                        )
-                      : SizedBox(
-                          height: 88,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: badges.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(width: 10),
-                            itemBuilder: (_, i) =>
-                                _BadgeChip(id: badges[i]),
-                          ),
-                        ),
-                ],
-              ),
-            ),
-          ),
+ // Statistics
+ SliverPadding(
+ padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+ sliver: SliverToBoxAdapter(
+ child: Column(
+ crossAxisAlignment: CrossAxisAlignment.start,
+ children: [
+ Row(
+ children: [
+ Text('Statistics', style: AppTypography.h3()),
+ const Spacer(),
+ TextButton(
+ onPressed: () {},
+ child: Text('View all',
+ style: AppTypography.label(
+ color: AppColors.purple400)),
+ ),
+ ],
+ ),
+ const SizedBox(height: 10),
+ Row(
+ children: [
+ StatChip(icon: Icons.bolt_rounded,
+ value: '$xp',
+ label: 'Total XP',
+ gradient: AppColors.xpGradient),
+ const SizedBox(width: 8),
+ StatChip(icon: Icons.local_fire_department_rounded,
+ value: '$streak',
+ label: 'Day Streak',
+ gradient: AppColors.streakGradient),
+ const SizedBox(width: 8),
+ StatChip(icon: Icons.menu_book_rounded,
+ value: '$lessons',
+ label: 'Courses',
+ gradient: AppColors.primaryGradient),
+ ],
+ ),
+ ],
+ ),
+ ),
+ ),
 
-          // Quick links
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  _ProfileTile(
-                    icon: Icons.school_rounded,
-                    color: AppColors.purple400,
-                    label: 'My Certificates',
-                    subtitle: 'Coming soon',
-                    onTap: () {},
-                  ),
-                  const SizedBox(height: 8),
-                  _ProfileTile(
-                    icon: Icons.bookmark_rounded,
-                    color: AppColors.xpGold,
-                    label: 'Saved Courses',
-                    subtitle: 'Courses you bookmarked',
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ),
-          ),
+ // XP Progress
+ SliverPadding(
+ padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+ sliver: SliverToBoxAdapter(
+ child: XPProgressBar(xp: xp),
+ ),
+ ),
 
-          // Logout
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
-            sliver: SliverToBoxAdapter(
-              child: GhostBtn(
-                label: 'Log Out',
-                onTap: () => _confirmLogout(context),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+ // Achievements
+ SliverPadding(
+ padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+ sliver: SliverToBoxAdapter(
+ child: Column(
+ crossAxisAlignment: CrossAxisAlignment.start,
+ children: [
+ Row(
+ children: [
+ Text('Achievements', style: AppTypography.h3()),
+ const Spacer(),
+ TextButton(
+ onPressed: () {},
+ child: Text('View all',
+ style: AppTypography.label(
+ color: AppColors.purple400)),
+ ),
+ ],
+ ),
+ const SizedBox(height: 10),
+ badges.isEmpty
+ ? AppCard(
+ child: EmptyState(
+ icon: Icons.emoji_events_outlined,
+ title: 'No badges yet',
+ subtitle:
+ 'Complete lessons to earn your first badge!',
+ ),
+ )
+ : SizedBox(
+ height: 88,
+ child: ListView.separated(
+ scrollDirection: Axis.horizontal,
+ itemCount: badges.length,
+ separatorBuilder: (_, __) =>
+ const SizedBox(width: 10),
+ itemBuilder: (_, i) =>
+ _BadgeChip(id: badges[i]),
+ ),
+ ),
+ ],
+ ),
+ ),
+ ),
 
-  void _showSettings(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _SettingsSheet(),
-    );
-  }
+ // Quick links
+ SliverPadding(
+ padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+ sliver: SliverToBoxAdapter(
+ child: Column(
+ children: [
+ _ProfileTile(
+ icon: Icons.school_rounded,
+ color: AppColors.purple400,
+ label: 'My Certificates',
+ subtitle: 'Coming soon',
+ onTap: () {},
+ ),
+ const SizedBox(height: 8),
+ _ProfileTile(
+ icon: Icons.bookmark_rounded,
+ color: AppColors.xpGold,
+ label: 'Saved Courses',
+ subtitle: 'Courses you bookmarked',
+ onTap: () {},
+ ),
+ ],
+ ),
+ ),
+ ),
 
-  void _confirmLogout(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: AppColors.bgCard,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
-        title: Text('Log Out?', style: AppTypography.h3()),
-        content: Text('You can always come back.',
-            style: AppTypography.body()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel',
-                style: AppTypography.label(color: AppColors.textMuted)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.errorRed),
-            onPressed: () async {
-              await UserService.logout();
-              if (mounted) {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                    '/welcome', (_) => false);
-              }
-            },
-            child: Text('Log Out',
-                style: AppTypography.label(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
+ // Logout
+ SliverPadding(
+ padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+ sliver: SliverToBoxAdapter(
+ child: GhostBtn(
+ label: 'Log Out',
+ onTap: () => _confirmLogout(context),
+ ),
+ ),
+ ),
+ ],
+ ),
+ );
+ }
+
+ void _showSettings(BuildContext context) {
+ showModalBottomSheet(
+ context: context,
+ isScrollControlled: true,
+ backgroundColor: Colors.transparent,
+ builder: (_) => _SettingsSheet(),
+ );
+ }
+
+ void _confirmLogout(BuildContext context) {
+ showDialog(
+ context: context,
+ builder: (_) => AlertDialog(
+ backgroundColor: AppColors.bgCard,
+ shape: RoundedRectangleBorder(
+ borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
+ title: Text('Log Out?', style: AppTypography.h3()),
+ content: Text('You can always come back.',
+ style: AppTypography.body()),
+ actions: [
+ TextButton(
+ onPressed: () => Navigator.pop(context),
+ child: Text('Cancel',
+ style: AppTypography.label(color: AppColors.textMuted)),
+ ),
+ ElevatedButton(
+ style: ElevatedButton.styleFrom(
+ backgroundColor: AppColors.errorRed),
+ onPressed: () async {
+ await UserService.logout();
+ if (mounted) {
+ Navigator.of(context).pushNamedAndRemoveUntil(
+ '/welcome', (_) => false);
+ }
+ },
+ child: Text('Log Out',
+ style: AppTypography.label(color: Colors.white)),
+ ),
+ ],
+ ),
+ );
+ }
 }
 
 class _BadgeChip extends StatelessWidget {
-  final String id;
-  const _BadgeChip({required this.id});
+ final String id;
+ const _BadgeChip({required this.id});
 
-  static const _data = {
-    'first_lesson':  (Icons.star_rounded,           AppColors.xpGold,        'First Lesson'),
-    'five_lessons':  (Icons.auto_awesome_rounded,   AppColors.purple400,     'Quick Learner'),
-    'ten_lessons':   (Icons.local_fire_department_rounded, AppColors.streakOrange, '10 Lessons'),
-    'xp_100':        (Icons.bolt_rounded,           AppColors.xpGold,        '100 XP'),
-    'xp_500':        (Icons.emoji_events_rounded,   AppColors.purple400,     '500 XP'),
-    'xp_1000':       (Icons.military_tech_rounded,  AppColors.errorRed,      '1K XP'),
-    'streak_3':      (Icons.local_fire_department_rounded, AppColors.streakOrange, '3 Day'),
-    'streak_7':      (Icons.whatshot_rounded,        AppColors.streakOrange, '7 Day'),
-    'streak_30':     (Icons.whatshot_rounded,        AppColors.errorRed,     '30 Day'),
-  };
+ static const _data = {
+ 'first_lesson': (Icons.star_rounded, AppColors.xpGold, 'First Lesson'),
+ 'five_lessons': (Icons.auto_awesome_rounded, AppColors.purple400, 'Quick Learner'),
+ 'ten_lessons': (Icons.local_fire_department_rounded, AppColors.streakOrange, '10 Lessons'),
+ 'xp_100': (Icons.bolt_rounded, AppColors.xpGold, '100 XP'),
+ 'xp_500': (Icons.emoji_events_rounded, AppColors.purple400, '500 XP'),
+ 'xp_1000': (Icons.military_tech_rounded, AppColors.errorRed, '1K XP'),
+ 'streak_3': (Icons.local_fire_department_rounded, AppColors.streakOrange, '3 Day'),
+ 'streak_7': (Icons.whatshot_rounded, AppColors.streakOrange, '7 Day'),
+ 'streak_30': (Icons.whatshot_rounded, AppColors.errorRed, '30 Day'),
+ };
 
-  @override
-  Widget build(BuildContext context) {
-    final d = _data[id];
-    if (d == null) return const SizedBox.shrink();
-    return Container(
-      width: 80,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: d.$2.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: d.$2.withOpacity(0.3)),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(d.$1, color: d.$2, size: 28),
-          const SizedBox(height: 4),
-          Text(d.$3, style: AppTypography.micro(),
-              textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
+ @override
+ Widget build(BuildContext context) {
+ final d = _data[id];
+ if (d == null) return const SizedBox.shrink();
+ return Container(
+ width: 80,
+ padding: const EdgeInsets.all(10),
+ decoration: BoxDecoration(
+ color: d.$2.withOpacity(0.1),
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+ border: Border.all(color: d.$2.withOpacity(0.3)),
+ ),
+ child: Column(
+ mainAxisAlignment: MainAxisAlignment.center,
+ children: [
+ Icon(d.$1, color: d.$2, size: 28),
+ const SizedBox(height: 4),
+ Text(d.$3, style: AppTypography.micro(),
+ textAlign: TextAlign.center),
+ ],
+ ),
+ );
+ }
 }
 
 class _ProfileTile extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label, subtitle;
-  final VoidCallback onTap;
+ final IconData icon;
+ final Color color;
+ final String label, subtitle;
+ final VoidCallback onTap;
 
-  const _ProfileTile({required this.icon, required this.color,
-      required this.label, required this.subtitle, required this.onTap});
+ const _ProfileTile({required this.icon, required this.color,
+ required this.label, required this.subtitle, required this.onTap});
 
-  @override
-  Widget build(BuildContext context) {
-    return TapScaleWidget(
-      onTap: onTap,
-      child: Container(
-        height: 68,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: AppColors.bgCard,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-              ),
-              child: Icon(icon, color: color, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(label, style: AppTypography.label()),
-                  Text(subtitle, style: AppTypography.bodyMd()),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded,
-                color: AppColors.textMuted, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
+ @override
+ Widget build(BuildContext context) {
+ return TapScaleWidget(
+ onTap: onTap,
+ child: Container(
+ height: 68,
+ padding: const EdgeInsets.symmetric(horizontal: 14),
+ decoration: BoxDecoration(
+ color: AppColors.bgCard,
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+ border: Border.all(color: AppColors.border),
+ ),
+ child: Row(
+ children: [
+ Container(
+ width: 40, height: 40,
+ decoration: BoxDecoration(
+ color: color.withOpacity(0.12),
+ borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+ ),
+ child: Icon(icon, color: color, size: 20),
+ ),
+ const SizedBox(width: 12),
+ Expanded(
+ child: Column(
+ crossAxisAlignment: CrossAxisAlignment.start,
+ mainAxisAlignment: MainAxisAlignment.center,
+ children: [
+ Text(label, style: AppTypography.label()),
+ Text(subtitle, style: AppTypography.bodyMd()),
+ ],
+ ),
+ ),
+ const Icon(Icons.chevron_right_rounded,
+ color: AppColors.textMuted, size: 18),
+ ],
+ ),
+ ),
+ );
+ }
 }
 
 class _SettingsSheet extends StatelessWidget {
-  Future<void> _launch(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
+ Future<void> _launch(String url) async {
+ final uri = Uri.parse(url);
+ if (await canLaunchUrl(uri)) {
+ await launchUrl(uri, mode: LaunchMode.externalApplication);
+ }
+ }
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.65,
-      decoration: const BoxDecoration(
-        color: AppColors.bgCard,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(AppSpacing.radiusXxl),
-          topRight: Radius.circular(AppSpacing.radiusXxl),
-        ),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 36, height: 4,
-            margin: const EdgeInsets.only(top: 12),
-            decoration: BoxDecoration(
-              color: AppColors.border,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Text('Settings', style: AppTypography.h2()),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: [
-                _SettingsTile(icon: Icons.language_rounded,
-                    label: 'Visit Website',
-                    color: AppColors.purple400,
-                    onTap: () => _launch(_kWebsite)),
-                const SizedBox(height: 8),
-                _SettingsTile(icon: Icons.privacy_tip_outlined,
-                    label: 'Privacy Policy',
-                    color: AppColors.successGreen,
-                    onTap: () => _showPrivacy(context)),
-                const SizedBox(height: 8),
-                _SettingsTile(icon: Icons.info_outline_rounded,
-                    label: 'About EarnPal',
-                    color: AppColors.infoBlue,
-                    onTap: () => _showAbout(context)),
-                const SizedBox(height: 24),
-                Center(
-                  child: Column(
-                    children: [
-                      Text('EarnPal v2.0',
-                          style: AppTypography.caption()),
-                      Text('Free educational app · No fees, no payments',
-                          style: AppTypography.micro()),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+ @override
+ Widget build(BuildContext context) {
+ return Container(
+ height: MediaQuery.of(context).size.height * 0.65,
+ decoration: const BoxDecoration(
+ color: AppColors.bgCard,
+ borderRadius: BorderRadius.only(
+ topLeft: Radius.circular(AppSpacing.radiusXxl),
+ topRight: Radius.circular(AppSpacing.radiusXxl),
+ ),
+ ),
+ child: Column(
+ children: [
+ Container(
+ width: 36, height: 4,
+ margin: const EdgeInsets.only(top: 12),
+ decoration: BoxDecoration(
+ color: AppColors.border,
+ borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+ ),
+ ),
+ Padding(
+ padding: const EdgeInsets.all(20),
+ child: Text('Settings', style: AppTypography.h2()),
+ ),
+ Expanded(
+ child: ListView(
+ padding: const EdgeInsets.symmetric(horizontal: 20),
+ children: [
+ _SettingsTile(icon: Icons.language_rounded,
+ label: 'Visit Website',
+ color: AppColors.purple400,
+ onTap: () => _launch(_kWebsite)),
+ const SizedBox(height: 8),
+ _SettingsTile(icon: Icons.privacy_tip_outlined,
+ label: 'Privacy Policy',
+ color: AppColors.successGreen,
+ onTap: () => _showPrivacy(context)),
+ const SizedBox(height: 8),
+ _SettingsTile(icon: Icons.info_outline_rounded,
+ label: 'About EarnPal',
+ color: AppColors.infoBlue,
+ onTap: () => _showAbout(context)),
+ const SizedBox(height: 24),
+ Center(
+ child: Column(
+ children: [
+ Text('EarnPal v2.0',
+ style: AppTypography.caption()),
+ Text('Free educational app · No fees, no payments',
+ style: AppTypography.micro()),
+ ],
+ ),
+ ),
+ ],
+ ),
+ ),
+ ],
+ ),
+ );
+ }
 
-  void _showPrivacy(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: AppColors.bgCard,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
-        title: Text('Privacy Policy', style: AppTypography.h3()),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('EarnPal is a free educational app.',
-                  style: AppTypography.body()),
-              const SizedBox(height: 8),
-              Text('• We do not collect personal data\n'
-                  '• No user information is shared\n'
-                  '• Progress is saved locally on your device only\n'
-                  '• No payments, subscriptions, or fees\n'
-                  '• Telegram links open an external community platform',
-                  style: AppTypography.body()),
-            ],
-          ),
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Got it'),
-          ),
-        ],
-      ),
-    );
-  }
+ void _showPrivacy(BuildContext context) {
+ showDialog(
+ context: context,
+ builder: (_) => AlertDialog(
+ backgroundColor: AppColors.bgCard,
+ shape: RoundedRectangleBorder(
+ borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
+ title: Text('Privacy Policy', style: AppTypography.h3()),
+ content: SingleChildScrollView(
+ child: Column(
+ crossAxisAlignment: CrossAxisAlignment.start,
+ children: [
+ Text('EarnPal is a free educational app.',
+ style: AppTypography.body()),
+ const SizedBox(height: 8),
+ Text('• We do not collect personal data\n'
+ '• No user information is shared\n'
+ '• Progress is saved locally on your device only\n'
+ '• No payments, subscriptions, or fees\n'
+ '• Telegram links open an external community platform',
+ style: AppTypography.body()),
+ ],
+ ),
+ ),
+ actions: [
+ ElevatedButton(
+ onPressed: () => Navigator.pop(context),
+ child: const Text('Got it'),
+ ),
+ ],
+ ),
+ );
+ }
 
-  void _showAbout(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: AppColors.bgCard,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
-        title: Text('About EarnPal', style: AppTypography.h3()),
-        content: Text(
-          'EarnPal is a free digital skills education platform '
-          'built for African learners.\n\n'
-          'Our mission: provide accessible, practical digital education '
-          'that equips individuals with skills to build sustainable '
-          'online careers.\n\n'
-          'Version 2.0 · Built with Flutter',
-          style: AppTypography.body(),
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
+ void _showAbout(BuildContext context) {
+ showDialog(
+ context: context,
+ builder: (_) => AlertDialog(
+ backgroundColor: AppColors.bgCard,
+ shape: RoundedRectangleBorder(
+ borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
+ title: Text('About EarnPal', style: AppTypography.h3()),
+ content: Text(
+ 'EarnPal is a free digital skills education platform '
+ 'built for African learners.\n\n'
+ 'Our mission: provide accessible, practical digital education '
+ 'that equips individuals with skills to build sustainable '
+ 'online careers.\n\n'
+ 'Version 2.0 · Built with Flutter',
+ style: AppTypography.body(),
+ ),
+ actions: [
+ ElevatedButton(
+ onPressed: () => Navigator.pop(context),
+ child: const Text('Close'),
+ ),
+ ],
+ ),
+ );
+ }
 }
 
 class _SettingsTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
+ final IconData icon;
+ final String label;
+ final Color color;
+ final VoidCallback onTap;
 
-  const _SettingsTile({required this.icon, required this.label,
-      required this.color, required this.onTap});
+ const _SettingsTile({required this.icon, required this.label,
+ required this.color, required this.onTap});
 
-  @override
-  Widget build(BuildContext context) => TapScaleWidget(
-    onTap: onTap,
-    child: Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: AppColors.bgElevated,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36, height: 36,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-            ),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(width: 12),
-          Text(label, style: AppTypography.label()),
-          const Spacer(),
-          const Icon(Icons.chevron_right_rounded,
-              color: AppColors.textMuted, size: 18),
-        ],
-      ),
-    ),
-  );
+ @override
+ Widget build(BuildContext context) => TapScaleWidget(
+ onTap: onTap,
+ child: Container(
+ height: 56,
+ padding: const EdgeInsets.symmetric(horizontal: 14),
+ decoration: BoxDecoration(
+ color: AppColors.bgElevated,
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+ border: Border.all(color: AppColors.border),
+ ),
+ child: Row(
+ children: [
+ Container(
+ width: 36, height: 36,
+ decoration: BoxDecoration(
+ color: color.withOpacity(0.12),
+ borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+ ),
+ child: Icon(icon, color: color, size: 18),
+ ),
+ const SizedBox(width: 12),
+ Text(label, style: AppTypography.label()),
+ const Spacer(),
+ const Icon(Icons.chevron_right_rounded,
+ color: AppColors.textMuted, size: 18),
+ ],
+ ),
+ ),
+ );
 }
