@@ -5,26 +5,23 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch: # allows manual trigger from GitHub UI
+  workflow_dispatch:
 
 jobs:
   build:
-    name: Build Release APK
+    name: Build Signed Release APK
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout the code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Set up Java (required for Android builds)
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      # 3. Set up Flutter
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -32,35 +29,64 @@ jobs:
           channel: 'stable'
           cache: true
 
-      # 4. Install dependencies
       - name: Install dependencies
         run: flutter pub get
 
-      # 5. Analyze code (catches errors before building)
-      - name: Analyze code
-        run: flutter analyze --no-fatal-infos
-        continue-on-error: true
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/earnpal-keystore.p12
 
-      # 6. Build release APK
-      - name: Build APK
-        run: flutter build apk --release --no-tree-shake-icons
+      - name: Build signed APK
+        run: |
+          flutter build apk --release \
+            --no-tree-shake-icons \
+            --dart-define=FLUTTER_BUILD_MODE=release
+        env:
+          KEY_STORE_PATH: earnpal-keystore.p12
+          KEY_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
-      # 7. Upload APK as downloadable artifact
-      - name: Upload APK
+      - name: Build signed AAB
+        run: |
+          flutter build appbundle --release \
+            --no-tree-shake-icons
+        env:
+          KEY_STORE_PATH: earnpal-keystore.p12
+          KEY_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Sign APK
+        uses: r0adkll/sign-android-release@v1
+        id: sign_apk
+        with:
+          releaseDirectory: build/app/outputs/flutter-apk
+          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.STORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Sign AAB
+        uses: r0adkll/sign-android-release@v1
+        id: sign_aab
+        with:
+          releaseDirectory: build/app/outputs/bundle/release
+          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.STORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: earnpal-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: earnpal-signed-apk
+          path: ${{ steps.sign_apk.outputs.signedReleaseFile }}
           retention-days: 30
 
-      # 8. Also build App Bundle (for Play Store)
-      - name: Build App Bundle (AAB)
-        run: flutter build appbundle --release --no-tree-shake-icons
-
-      # 9. Upload AAB as artifact
-      - name: Upload App Bundle
+      - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: earnpal-release-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+          name: earnpal-signed-aab
+          path: ${{ steps.sign_aab.outputs.signedReleaseFile }}
           retention-days: 30
