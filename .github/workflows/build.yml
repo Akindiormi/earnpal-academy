@@ -42,7 +42,7 @@ jobs:
           storePassword=${{ secrets.STORE_PASSWORD }}
           keyPassword=${{ secrets.KEY_PASSWORD }}
           keyAlias=${{ secrets.KEY_ALIAS }}
-          storeFile=earnpal-keystore.p12
+          storeFile=/home/runner/work/earnpal-academy/earnpal-academy/android/app/earnpal-keystore.p12
           EOF
 
       - name: Build signed APK
