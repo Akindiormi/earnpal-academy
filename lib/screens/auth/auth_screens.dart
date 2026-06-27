@@ -47,6 +47,7 @@ class WelcomeScreen extends StatelessWidget {
  child: Padding(
  padding: const EdgeInsets.all(16),
  child: Image.asset('assets/logo.png',
+ fit: BoxFit.contain,
  errorBuilder: (_, __, ___) => const Icon(
  Icons.local_fire_department_rounded,
  color: Colors.white, size: 44)),

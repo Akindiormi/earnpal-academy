@@ -20,12 +20,6 @@ class _HomeScreenState extends State<HomeScreen> {
  bool _loading = true;
 
  @override
- void initState() {
- super.initState();
- _load();
- }
-
- @override
  void didChangeDependencies() {
  super.didChangeDependencies();
  _load();
