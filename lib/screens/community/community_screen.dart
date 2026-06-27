@@ -13,8 +13,10 @@ class CommunityScreen extends StatelessWidget {
 
  Future<void> _launch(String url) async {
  final uri = Uri.parse(url);
- if (await canLaunchUrl(uri)) {
+ try {
  await launchUrl(uri, mode: LaunchMode.externalApplication);
+ } catch (_) {
+ await launchUrl(uri, mode: LaunchMode.platformDefault);
  }
  }
 

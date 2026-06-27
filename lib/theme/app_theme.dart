@@ -236,12 +236,10 @@ class AppTheme {
       primary: AppColors.purple600,
       secondary: AppColors.purple400,
       surface: AppColors.bgCard,
-      background: AppColors.bg,
       error: AppColors.errorRed,
       onPrimary: Colors.white,
       onSecondary: Colors.white,
       onSurface: AppColors.textPrimary,
-      onBackground: AppColors.textPrimary,
     ),
     textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme),
     appBarTheme: const AppBarTheme(

@@ -260,8 +260,10 @@ class _ContinueLearningCard extends StatelessWidget {
 class _CommunityCard extends StatelessWidget {
  Future<void> _openTelegram() async {
  final uri = Uri.parse(_kTelegram);
- if (await canLaunchUrl(uri)) {
+ try {
  await launchUrl(uri, mode: LaunchMode.externalApplication);
+ } catch (_) {
+ await launchUrl(uri, mode: LaunchMode.platformDefault);
  }
  }
 
