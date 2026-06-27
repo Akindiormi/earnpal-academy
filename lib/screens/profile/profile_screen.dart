@@ -6,6 +6,8 @@ import '../../widgets/common/app_cards.dart';
 import '../../widgets/buttons/app_buttons.dart';
 import '../auth/auth_screens.dart';
 import 'edit_profile_screen.dart';
+import '../../data/courses_data.dart';
+import '../courses/course_detail_screen.dart';
 
 const _kWebsite = 'https://earnpalsolutions.com';
 
@@ -236,7 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Text('Statistics', style: AppTypography.h3()),
                       const Spacer(),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () => _showStatsSheet(context, xp, streak, lessons),
                         child: Text('View all',
                           style: AppTypography.label(
                             color: AppColors.purple400)),
@@ -326,7 +328,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Text('Achievements', style: AppTypography.h3()),
                       const Spacer(),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () => _showAchievementsSheet(context, badges),
                         child: Text('View all',
                           style: AppTypography.label(
                             color: AppColors.purple400)),
@@ -370,7 +372,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: AppColors.purple400,
                     label: 'My Certificates',
                     subtitle: 'Coming soon',
-                    onTap: () {},
+                    onTap: () => showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        backgroundColor: AppColors.bgCard,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
+                        title: Text('Certificates', style: AppTypography.h3()),
+                        content: Text(
+                          'Certificates are coming in a future update!\n\n'
+                          'Complete courses to be first in line when they launch.',
+                          style: AppTypography.body()),
+                        actions: [
+                          ElevatedButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Got it'),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   _ProfileTile(
@@ -378,7 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: AppColors.xpGold,
                     label: 'Saved Courses',
                     subtitle: 'Courses you bookmarked',
-                    onTap: () {},
+                    onTap: () => _showSavedCourses(context),
                   ),
                 ],
               ),
@@ -396,6 +416,274 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showStatsSheet(BuildContext context, int xp, int streak, int lessons) {
+    final level = UserService.getLevel(xp);
+    final xpInLevel = UserService.getXPInLevel(xp);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Container(
+        height: MediaQuery.of(context).size.height * 0.55,
+        decoration: const BoxDecoration(
+          color: AppColors.bgCard,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(AppSpacing.radiusXxl),
+            topRight: Radius.circular(AppSpacing.radiusXxl),
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 36, height: 4,
+              margin: const EdgeInsets.only(top: 12),
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text('Your Statistics', style: AppTypography.h2()),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  _StatRow(icon: Icons.bolt_rounded, color: AppColors.xpGold,
+                    label: 'Total XP', value: '$xp XP'),
+                  _StatRow(icon: Icons.local_fire_department_rounded,
+                    color: AppColors.streakOrange,
+                    label: 'Current Streak', value: '$streak days'),
+                  _StatRow(icon: Icons.menu_book_rounded, color: AppColors.purple400,
+                    label: 'Lessons Completed', value: '$lessons'),
+                  _StatRow(icon: Icons.trending_up_rounded, color: AppColors.successGreen,
+                    label: 'Current Level', value: 'Level $level'),
+                  _StatRow(icon: Icons.bar_chart_rounded, color: AppColors.infoBlue,
+                    label: 'XP in current level', value: '$xpInLevel / 100 XP'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAchievementsSheet(BuildContext context, List<String> earned) {
+    const allBadges = [
+      ('first_lesson', Icons.star_rounded, AppColors.xpGold, 'First Lesson', 'Complete your first lesson'),
+      ('five_lessons', Icons.auto_awesome_rounded, AppColors.purple400, 'Quick Learner', 'Complete 5 lessons'),
+      ('ten_lessons', Icons.local_fire_department_rounded, AppColors.streakOrange, '10 Lessons', 'Complete 10 lessons'),
+      ('xp_100', Icons.bolt_rounded, AppColors.xpGold, '100 XP', 'Earn 100 XP'),
+      ('xp_500', Icons.emoji_events_rounded, AppColors.purple400, '500 XP', 'Earn 500 XP'),
+      ('xp_1000', Icons.military_tech_rounded, AppColors.errorRed, '1K XP', 'Earn 1000 XP'),
+      ('streak_3', Icons.local_fire_department_rounded, AppColors.streakOrange, '3-Day Streak', '3 days in a row'),
+      ('streak_7', Icons.whatshot_rounded, AppColors.streakOrange, '7-Day Streak', '7 days in a row'),
+      ('streak_30', Icons.whatshot_rounded, AppColors.errorRed, '30-Day Streak', '30 days in a row'),
+    ];
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Container(
+        height: MediaQuery.of(context).size.height * 0.75,
+        decoration: const BoxDecoration(
+          color: AppColors.bgCard,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(AppSpacing.radiusXxl),
+            topRight: Radius.circular(AppSpacing.radiusXxl),
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 36, height: 4,
+              margin: const EdgeInsets.only(top: 12),
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Achievements', style: AppTypography.h2()),
+                  Text('${earned.length}/${allBadges.length}',
+                    style: AppTypography.label(color: AppColors.purple400)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: allBadges.length,
+                itemBuilder: (_, i) {
+                  final b = allBadges[i];
+                  final isEarned = earned.contains(b.$1);
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isEarned
+                          ? b.$3.withOpacity(0.08)
+                          : AppColors.bgElevated,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                      border: Border.all(
+                        color: isEarned
+                            ? b.$3.withOpacity(0.3)
+                            : AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44, height: 44,
+                          decoration: BoxDecoration(
+                            color: isEarned
+                                ? b.$3.withOpacity(0.15)
+                                : AppColors.border.withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                          ),
+                          child: Icon(b.$2,
+                            color: isEarned ? b.$3 : AppColors.textMuted,
+                            size: 22),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(b.$4,
+                                style: AppTypography.label(
+                                  color: isEarned
+                                      ? AppColors.textPrimary
+                                      : AppColors.textMuted)),
+                              Text(b.$5,
+                                style: AppTypography.bodyMd()),
+                            ],
+                          ),
+                        ),
+                        if (isEarned)
+                          Icon(Icons.check_circle_rounded,
+                            color: b.$3, size: 20)
+                        else
+                          Icon(Icons.lock_outline_rounded,
+                            color: AppColors.textMuted, size: 18),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showSavedCourses(BuildContext context) async {
+    final bookmarkedIds = await UserService.getBookmarkedCourses();
+    final saved = allCourses.where((c) => bookmarkedIds.contains(c.id)).toList();
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        height: MediaQuery.of(context).size.height * 0.7,
+        decoration: const BoxDecoration(
+          color: AppColors.bgCard,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(AppSpacing.radiusXxl),
+            topRight: Radius.circular(AppSpacing.radiusXxl),
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 36, height: 4,
+              margin: const EdgeInsets.only(top: 12),
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text('Saved Courses', style: AppTypography.h2()),
+            ),
+            Expanded(
+              child: saved.isEmpty
+                  ? Center(
+                      child: EmptyState(
+                        icon: Icons.bookmark_border_rounded,
+                        title: 'No saved courses',
+                        subtitle: 'Bookmark courses to find them here',
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+                      itemCount: saved.length,
+                      itemBuilder: (_, i) {
+                        final c = saved[i];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: TapScaleWidget(
+                            onTap: () {
+                              Navigator.pop(ctx);
+                              Navigator.push(context, MaterialPageRoute(
+                                builder: (_) => CourseDetailScreen(course: c)));
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.bgElevated,
+                                borderRadius: BorderRadius.circular(
+                                  AppSpacing.radiusMd),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 48, height: 48,
+                                    decoration: BoxDecoration(
+                                      color: c.accentColor.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(
+                                        AppSpacing.radiusMd),
+                                    ),
+                                    child: Icon(c.icon,
+                                      color: c.accentColor, size: 24),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(c.title, style: AppTypography.h4()),
+                                        const SizedBox(height: 2),
+                                        Text('${c.lessonCount} lessons · ${c.level}',
+                                          style: AppTypography.bodyMd()),
+                                      ],
+                                    ),
+                                  ),
+                                  const Icon(Icons.chevron_right_rounded,
+                                    color: AppColors.textMuted, size: 20),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -715,4 +1003,44 @@ class _SettingsTile extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _StatRow extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label, value;
+
+  const _StatRow({
+    required this.icon, required this.color,
+    required this.label, required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.bgElevated,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36, height: 36,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label, style: AppTypography.label())),
+          Text(value,
+            style: AppTypography.h4(color: AppColors.purple400)),
+        ],
+      ),
+    );
+  }
 }

@@ -19,6 +19,7 @@ class CourseDetailScreen extends StatefulWidget {
 class _CourseDetailScreenState extends State<CourseDetailScreen> {
  double _progress = 0.0;
  int _completedLessons = 0;
+ bool _bookmarked = false;
 
  @override
  void initState() {
@@ -29,10 +30,33 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
  Future<void> _loadProgress() async {
  final p = await UserService.getCourseProgress(
  widget.course.id, widget.course.lessonCount);
+ final bm = await UserService.isBookmarked(widget.course.id);
  if (mounted) setState(() {
  _progress = p;
  _completedLessons = (p * widget.course.lessonCount).round();
+ _bookmarked = bm;
  });
+ }
+
+ Future<void> _toggleBookmark() async {
+ final isNowBookmarked =
+ await UserService.toggleBookmark(widget.course.id);
+ if (mounted) {
+ setState(() => _bookmarked = isNowBookmarked);
+ ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+ content: Text(
+ isNowBookmarked
+ ? 'Course bookmarked! Find it in Saved Courses.'
+ : 'Bookmark removed.',
+ style: AppTypography.body(color: Colors.white),
+ ),
+ backgroundColor: AppColors.purple700,
+ behavior: SnackBarBehavior.floating,
+ shape: RoundedRectangleBorder(
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+ duration: const Duration(seconds: 2),
+ ));
+ }
  }
 
  Future<void> _openLesson(int index) async {
@@ -72,10 +96,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
  child: CircleAvatar(
  backgroundColor: Colors.black45,
  child: IconButton(
- icon: const Icon(Icons.bookmark_border_rounded,
+ icon: Icon(
+ _bookmarked
+ ? Icons.bookmark_rounded
+ : Icons.bookmark_border_rounded,
  color: Colors.white, size: 18),
- onPressed: () {},
- tooltip: 'Bookmark',
+ onPressed: _toggleBookmark,
+ tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark',
  ),
  ),
  ),
@@ -511,9 +538,17 @@ class _LessonScreenState extends State<LessonScreen> {
  child: IconButton(
  icon: const Icon(Icons.bookmark_border_rounded,
  color: AppColors.textSecondary),
- onPressed: () {},
- tooltip: 'Bookmark',
- ),
+ onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+ SnackBar(
+ content: Text('Go to the course page to bookmark',
+ style: AppTypography.body(color: Colors.white)),
+ backgroundColor: AppColors.purple700,
+ behavior: SnackBarBehavior.floating,
+ shape: RoundedRectangleBorder(
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+ duration: const Duration(seconds: 2),
+ )),
+ tooltip: 'Bookmark course',
  ),
  ],
  bottom: PreferredSize(

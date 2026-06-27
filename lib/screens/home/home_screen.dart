@@ -164,7 +164,8 @@ class _HomeScreenState extends State<HomeScreen> {
  child: SectionHeader(
  title: 'Recommended for you',
  action: 'View all',
- onAction: () {},
+ onAction: () => Navigator.push(context,
+ MaterialPageRoute(builder: (_) => const _AllCoursesPage())),
  ),
  ),
  const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -358,6 +359,110 @@ class _HomeCourseCard extends StatelessWidget {
  .copyWith(fontWeight: FontWeight.w600)),
  ),
  ],
+ ),
+ ],
+ ),
+ ),
+ );
+ }
+}
+
+class _AllCoursesPage extends StatelessWidget {
+ const _AllCoursesPage();
+
+ @override
+ Widget build(BuildContext context) {
+ return Scaffold(
+ backgroundColor: AppColors.bg,
+ body: SafeArea(
+ child: Column(
+ children: [
+ Padding(
+ padding: const EdgeInsets.fromLTRB(4, 8, 16, 0),
+ child: Row(
+ children: [
+ IconButton(
+ icon: const Icon(Icons.arrow_back_rounded,
+ color: AppColors.textPrimary),
+ onPressed: () => Navigator.pop(context),
+ ),
+ Text('All Courses', style: AppTypography.h2()
+ .copyWith(fontWeight: FontWeight.w700)),
+ ],
+ ),
+ ),
+ Expanded(
+ child: ListView.builder(
+ physics: const BouncingScrollPhysics(),
+ padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+ itemCount: allCourses.length,
+ itemBuilder: (_, i) {
+ final c = allCourses[i];
+ return Padding(
+ padding: const EdgeInsets.only(bottom: 12),
+ child: TapScaleWidget(
+ onTap: () => Navigator.push(context,
+ MaterialPageRoute(builder: (_) =>
+ CourseDetailScreen(course: c))),
+ child: Container(
+ decoration: BoxDecoration(
+ color: AppColors.bgCard,
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+ border: Border.all(color: AppColors.border),
+ ),
+ padding: const EdgeInsets.all(14),
+ child: Row(
+ children: [
+ Container(
+ width: 52, height: 52,
+ decoration: BoxDecoration(
+ color: c.accentColor.withOpacity(0.15),
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+ ),
+ child: Icon(c.icon, color: c.accentColor, size: 26),
+ ),
+ const SizedBox(width: 12),
+ Expanded(
+ child: Column(
+ crossAxisAlignment: CrossAxisAlignment.start,
+ children: [
+ Text(c.title, style: AppTypography.h4()),
+ const SizedBox(height: 2),
+ Text(c.description, style: AppTypography.bodyMd(),
+ maxLines: 1, overflow: TextOverflow.ellipsis),
+ const SizedBox(height: 6),
+ Row(children: [
+ Icon(Icons.menu_book_outlined,
+ size: 12, color: AppColors.textMuted),
+ const SizedBox(width: 4),
+ Text('${c.lessonCount} lessons',
+ style: AppTypography.micro()),
+ const Spacer(),
+ Container(
+ padding: const EdgeInsets.symmetric(
+ horizontal: 8, vertical: 3),
+ decoration: BoxDecoration(
+ color: c.accentColor.withOpacity(0.12),
+ borderRadius: BorderRadius.circular(
+ AppSpacing.radiusFull),
+ ),
+ child: Text(c.level,
+ style: AppTypography.micro(color: c.accentColor)
+ .copyWith(fontWeight: FontWeight.w600)),
+ ),
+ ]),
+ ],
+ ),
+ ),
+ const Icon(Icons.chevron_right_rounded,
+ color: AppColors.textMuted, size: 20),
+ ],
+ ),
+ ),
+ ),
+ );
+ },
+ ),
  ),
  ],
  ),

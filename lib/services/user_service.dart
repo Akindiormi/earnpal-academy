@@ -17,8 +17,9 @@ class UserService {
   static const _streak         = 'user_streak';
   static const _badges         = 'user_badges';
   static const _lastLogin      = 'user_last_login';
-  static const _lessonsRead    = 'lessons_read';
-  static const _coursesStarted = 'courses_started';
+  static const _lessonsRead       = 'lessons_read';
+  static const _coursesStarted   = 'courses_started';
+  static const _bookmarkedCourses = 'bookmarked_courses';
 
   // Notifier incremented whenever user data changes so screens can react.
   static final refreshNotifier = ValueNotifier<int>(0);
@@ -235,6 +236,33 @@ class UserService {
     if (streak >= 7  && !badges.contains('streak_7'))  badges.add('streak_7');
     if (streak >= 30 && !badges.contains('streak_30')) badges.add('streak_30');
     await p.setStringList(_badges, badges);
+  }
+
+  // ─── Bookmarks ───────────────────────────────────────────────────────────
+
+  static Future<List<String>> getBookmarkedCourses() async {
+    final p = await SharedPreferences.getInstance();
+    return p.getStringList(_bookmarkedCourses) ?? [];
+  }
+
+  static Future<bool> isBookmarked(String courseId) async {
+    final bookmarks = await getBookmarkedCourses();
+    return bookmarks.contains(courseId);
+  }
+
+  static Future<bool> toggleBookmark(String courseId) async {
+    final p = await SharedPreferences.getInstance();
+    final bookmarks = List<String>.from(
+        p.getStringList(_bookmarkedCourses) ?? []);
+    final wasBookmarked = bookmarks.contains(courseId);
+    if (wasBookmarked) {
+      bookmarks.remove(courseId);
+    } else {
+      bookmarks.add(courseId);
+    }
+    await p.setStringList(_bookmarkedCourses, bookmarks);
+    _notifyChange();
+    return !wasBookmarked; // returns new state (true = now bookmarked)
   }
 
   // ─── Session ──────────────────────────────────────────────────────────────
