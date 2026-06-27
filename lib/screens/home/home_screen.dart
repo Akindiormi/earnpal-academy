@@ -22,13 +22,14 @@ class _HomeScreenState extends State<HomeScreen> {
  @override
  void initState() {
  super.initState();
+ UserService.refreshNotifier.addListener(_load);
  _load();
  }
 
  @override
- void didChangeDependencies() {
- super.didChangeDependencies();
- _load();
+ void dispose() {
+ UserService.refreshNotifier.removeListener(_load);
+ super.dispose();
  }
 
  Future<void> _load() async {
