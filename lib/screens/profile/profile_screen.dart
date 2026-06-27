@@ -475,7 +475,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showAchievementsSheet(BuildContext context, List<String> earned) {
-    const allBadges = [
+    final allBadges = [
       ('first_lesson', Icons.star_rounded, AppColors.xpGold, 'First Lesson', 'Complete your first lesson'),
       ('five_lessons', Icons.auto_awesome_rounded, AppColors.purple400, 'Quick Learner', 'Complete 5 lessons'),
       ('ten_lessons', Icons.local_fire_department_rounded, AppColors.streakOrange, '10 Lessons', 'Complete 10 lessons'),
@@ -588,6 +588,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showSavedCourses(BuildContext context) async {
+    final screenHeight = MediaQuery.of(context).size.height;
     final bookmarkedIds = await UserService.getBookmarkedCourses();
     final saved = allCourses.where((c) => bookmarkedIds.contains(c.id)).toList();
     if (!mounted) return;
@@ -596,7 +597,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        height: MediaQuery.of(context).size.height * 0.7,
+        height: screenHeight * 0.7,
         decoration: const BoxDecoration(
           color: AppColors.bgCard,
           borderRadius: BorderRadius.only(
@@ -736,7 +737,7 @@ class _BadgeChip extends StatelessWidget {
   final String id;
   const _BadgeChip({required this.id});
 
-  static const _data = {
+  static final _data = {
     'first_lesson': (Icons.star_rounded, AppColors.xpGold, 'First Lesson'),
     'five_lessons': (Icons.auto_awesome_rounded, AppColors.purple400, 'Quick Learner'),
     'ten_lessons': (Icons.local_fire_department_rounded, AppColors.streakOrange, '10 Lessons'),

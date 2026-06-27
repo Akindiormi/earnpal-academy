@@ -225,7 +225,7 @@ class CommunityScreen extends StatelessWidget {
  );
  }
 
- static const _benefits = [
+ static final _benefits = [
  (Icons.tips_and_updates_rounded, 'Daily tips & resources',
  AppColors.xpGold, 'Get daily digital skills tips'),
  (Icons.help_outline_rounded, 'Ask questions & get help',
