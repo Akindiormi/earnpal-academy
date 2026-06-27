@@ -80,6 +80,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Image.asset(
                       'assets/logo.png',
                       width: 100, height: 100,
+                      fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => Container(
                         decoration: BoxDecoration(
                           gradient: AppColors.primaryGradient,

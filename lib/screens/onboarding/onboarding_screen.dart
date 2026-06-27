@@ -172,6 +172,7 @@ class _Page1State extends State<_Page1> with SingleTickerProviderStateMixin {
  child: Padding(
  padding: const EdgeInsets.all(16),
  child: Image.asset('assets/logo.png',
+ fit: BoxFit.contain,
  errorBuilder: (_, __, ___) => const Icon(
  Icons.local_fire_department_rounded,
  color: Colors.white, size: 48)),
@@ -684,6 +685,7 @@ class _Page5State extends State<_Page5>
  child: Padding(
  padding: const EdgeInsets.all(20),
  child: Image.asset('assets/logo.png',
+ fit: BoxFit.contain,
  errorBuilder: (_, __, ___) => const Icon(
  Icons.local_fire_department_rounded,
  color: Colors.white, size: 56)),

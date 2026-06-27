@@ -19,9 +19,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  bool _loading = true;
 
  @override
- void initState() { super.initState(); _load(); }
-
- @override
  void didChangeDependencies() {
  super.didChangeDependencies();
  _load();
