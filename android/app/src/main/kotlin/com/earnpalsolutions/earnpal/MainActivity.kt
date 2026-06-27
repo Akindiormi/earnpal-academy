@@ -1,4 +1,4 @@
-package com.earnpalsolutions.earnpal_academy
+package com.earnpalsolutions.earnpal
 
 import io.flutter.embedding.android.FlutterActivity
 
