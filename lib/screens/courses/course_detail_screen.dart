@@ -550,6 +550,7 @@ class _LessonScreenState extends State<LessonScreen> {
  )),
  tooltip: 'Bookmark course',
  ),
+ ),
  ],
  bottom: PreferredSize(
  preferredSize: const Size.fromHeight(3),
