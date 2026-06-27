@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../services/user_service.dart';
 import '../../widgets/buttons/app_buttons.dart';
-import '../../widgets/common/app_cards.dart';
 import '../auth/auth_screens.dart';
 
 class EditProfileScreen extends StatefulWidget {
