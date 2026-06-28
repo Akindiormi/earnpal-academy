@@ -15,9 +15,9 @@ const List<Map<String, dynamic>> kAvatars = [
 ];
 
 const List<String> kGoals = [
-  ' Entrepreneurship', ' Social Media', ' Personal Brand',
-  ' Freelancing', ' Online Business', ' Content Creation',
-  ' Marketing', '⚡ Productivity',
+  'Entrepreneurship', 'Social Media', 'Personal Brand',
+  'Freelancing', 'Online Business', 'Content Creation',
+  'Marketing', 'Productivity',
 ];
 
 // ═══════════════════════════

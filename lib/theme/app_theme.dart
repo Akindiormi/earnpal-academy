@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 // ═══════════════════════════════════════════════════════
 //  EARNPAL DESIGN SYSTEM v3.0
@@ -130,78 +129,53 @@ class AppMotion {
 }
 
 class AppTypography {
-  // DM Sans — clean, Apple-like, premium
   static TextStyle display({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 32, fontWeight: FontWeight.w800,
-        color: color, height: 1.15, letterSpacing: -1.0,
-      );
+      TextStyle(fontSize: 32, fontWeight: FontWeight.w800,
+        color: color, height: 1.15, letterSpacing: -1.0);
 
   static TextStyle h1({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 26, fontWeight: FontWeight.w700,
-        color: color, height: 1.2, letterSpacing: -0.5,
-      );
+      TextStyle(fontSize: 26, fontWeight: FontWeight.w700,
+        color: color, height: 1.2, letterSpacing: -0.5);
 
   static TextStyle h2({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 20, fontWeight: FontWeight.w700,
-        color: color, height: 1.25, letterSpacing: -0.3,
-      );
+      TextStyle(fontSize: 20, fontWeight: FontWeight.w700,
+        color: color, height: 1.25, letterSpacing: -0.3);
 
   static TextStyle h3({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 17, fontWeight: FontWeight.w600,
-        color: color, height: 1.35,
-      );
+      TextStyle(fontSize: 17, fontWeight: FontWeight.w600,
+        color: color, height: 1.35);
 
   static TextStyle h4({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 15, fontWeight: FontWeight.w600,
-        color: color, height: 1.4,
-      );
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w600,
+        color: color, height: 1.4);
 
   static TextStyle body({Color color = AppColors.textSecondary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 15, fontWeight: FontWeight.w400,
-        color: color, height: 1.6,
-      );
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w400,
+        color: color, height: 1.6);
 
   static TextStyle bodyMd({Color color = AppColors.textSecondary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 14, fontWeight: FontWeight.w400,
-        color: color, height: 1.55,
-      );
+      TextStyle(fontSize: 14, fontWeight: FontWeight.w400,
+        color: color, height: 1.55);
 
   static TextStyle label({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 14, fontWeight: FontWeight.w600,
-        color: color, height: 1.4,
-      );
+      TextStyle(fontSize: 14, fontWeight: FontWeight.w600,
+        color: color, height: 1.4);
 
   static TextStyle caption({Color color = AppColors.textMuted}) =>
-      GoogleFonts.dmSans(
-        fontSize: 12, fontWeight: FontWeight.w500,
-        color: color, height: 1.4, letterSpacing: 0.1,
-      );
+      TextStyle(fontSize: 12, fontWeight: FontWeight.w500,
+        color: color, height: 1.4, letterSpacing: 0.1);
 
   static TextStyle overline({Color color = AppColors.purple400}) =>
-      GoogleFonts.dmSans(
-        fontSize: 11, fontWeight: FontWeight.w700,
-        color: color, letterSpacing: 1.2, height: 1.2,
-      );
+      TextStyle(fontSize: 11, fontWeight: FontWeight.w700,
+        color: color, letterSpacing: 1.2, height: 1.2);
 
   static TextStyle button({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.dmSans(
-        fontSize: 15, fontWeight: FontWeight.w700,
-        color: color, letterSpacing: 0.1,
-      );
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w700,
+        color: color, letterSpacing: 0.1);
 
   static TextStyle micro({Color color = AppColors.textMuted}) =>
-      GoogleFonts.dmSans(
-        fontSize: 11, fontWeight: FontWeight.w500,
-        color: color, height: 1.3,
-      );
+      TextStyle(fontSize: 11, fontWeight: FontWeight.w500,
+        color: color, height: 1.3);
 }
 
 class AppShadows {
@@ -243,7 +217,10 @@ class AppTheme {
       onSurface: AppColors.textPrimary,
       onBackground: AppColors.textPrimary,
     ),
-    textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme),
+    textTheme: ThemeData.dark().textTheme.apply(
+      bodyColor: AppColors.textSecondary,
+      displayColor: AppColors.textPrimary,
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
