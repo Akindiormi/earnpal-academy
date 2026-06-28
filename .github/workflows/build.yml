@@ -2,7 +2,7 @@ name: Build EarnPal APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, claude/earnpal-flutter-fixes-jh28g0 ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:

@@ -8,12 +8,67 @@ import '../../services/user_service.dart';
 // ═══════════════════════════
 // COURSE DETAIL
 // ═══════════════════════════
-class CourseDetailScreen extends StatelessWidget {
+class CourseDetailScreen extends StatefulWidget {
  final Course course;
  const CourseDetailScreen({super.key, required this.course});
 
  @override
+ State<CourseDetailScreen> createState() => _CourseDetailScreenState();
+}
+
+class _CourseDetailScreenState extends State<CourseDetailScreen> {
+ double _progress = 0.0;
+ int _completedLessons = 0;
+ bool _bookmarked = false;
+
+ @override
+ void initState() {
+ super.initState();
+ _loadProgress();
+ }
+
+ Future<void> _loadProgress() async {
+ final p = await UserService.getCourseProgress(
+ widget.course.id, widget.course.lessonCount);
+ final bm = await UserService.isBookmarked(widget.course.id);
+ if (mounted) setState(() {
+ _progress = p;
+ _completedLessons = (p * widget.course.lessonCount).round();
+ _bookmarked = bm;
+ });
+ }
+
+ Future<void> _toggleBookmark() async {
+ final isNowBookmarked =
+ await UserService.toggleBookmark(widget.course.id);
+ if (mounted) {
+ setState(() => _bookmarked = isNowBookmarked);
+ ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+ content: Text(
+ isNowBookmarked
+ ? 'Course bookmarked! Find it in Saved Courses.'
+ : 'Bookmark removed.',
+ style: AppTypography.body(color: Colors.white),
+ ),
+ backgroundColor: AppColors.purple700,
+ behavior: SnackBarBehavior.floating,
+ shape: RoundedRectangleBorder(
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+ duration: const Duration(seconds: 2),
+ ));
+ }
+ }
+
+ Future<void> _openLesson(int index) async {
+ await Navigator.push(context,
+ MaterialPageRoute(builder: (_) =>
+ LessonScreen(course: widget.course, lessonIndex: index)));
+ _loadProgress();
+ }
+
+ @override
  Widget build(BuildContext context) {
+ final pct = (_progress * 100).round();
  return Scaffold(
  backgroundColor: AppColors.bg,
  body: CustomScrollView(
@@ -41,10 +96,13 @@ class CourseDetailScreen extends StatelessWidget {
  child: CircleAvatar(
  backgroundColor: Colors.black45,
  child: IconButton(
- icon: const Icon(Icons.bookmark_border_rounded,
+ icon: Icon(
+ _bookmarked
+ ? Icons.bookmark_rounded
+ : Icons.bookmark_border_rounded,
  color: Colors.white, size: 18),
- onPressed: () {},
- tooltip: 'Bookmark',
+ onPressed: _toggleBookmark,
+ tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark',
  ),
  ),
  ),
@@ -56,18 +114,16 @@ class CourseDetailScreen extends StatelessWidget {
  begin: Alignment.topLeft,
  end: Alignment.bottomRight,
  colors: [
- course.accentColor.withOpacity(0.8),
+ widget.course.accentColor.withOpacity(0.8),
  AppColors.bgCard,
  ],
  ),
  ),
  child: Stack(
  children: [
- // Pattern
  Positioned.fill(
  child: CustomPaint(painter: _HeroPatternPainter()),
  ),
- // Course icon
  Center(
  child: Column(
  mainAxisAlignment: MainAxisAlignment.center,
@@ -82,7 +138,7 @@ class CourseDetailScreen extends StatelessWidget {
  border: Border.all(
  color: Colors.white.withOpacity(0.3)),
  ),
- child: Icon(course.icon,
+ child: Icon(widget.course.icon,
  color: Colors.white, size: 40),
  ),
  ],
@@ -108,13 +164,13 @@ class CourseDetailScreen extends StatelessWidget {
  padding: const EdgeInsets.symmetric(
  horizontal: 10, vertical: 4),
  decoration: BoxDecoration(
- color: course.accentColor.withOpacity(0.15),
+ color: widget.course.accentColor.withOpacity(0.15),
  borderRadius: BorderRadius.circular(
  AppSpacing.radiusFull),
  ),
- child: Text(course.category,
+ child: Text(widget.course.category,
  style: AppTypography.micro(
- color: course.accentColor)
+ color: widget.course.accentColor)
  .copyWith(fontWeight: FontWeight.w700)),
  ),
  const SizedBox(width: 8),
@@ -127,7 +183,7 @@ class CourseDetailScreen extends StatelessWidget {
  AppSpacing.radiusFull),
  border: Border.all(color: AppColors.border),
  ),
- child: Text(course.level,
+ child: Text(widget.course.level,
  style: AppTypography.micro(
  color: AppColors.successGreen)
  .copyWith(fontWeight: FontWeight.w600)),
@@ -135,12 +191,12 @@ class CourseDetailScreen extends StatelessWidget {
  ],
  ),
  const SizedBox(height: 12),
- Text(course.title, style: AppTypography.h1()),
+ Text(widget.course.title, style: AppTypography.h1()),
  const SizedBox(height: 8),
- Text(course.description, style: AppTypography.body()),
+ Text(widget.course.description, style: AppTypography.body()),
  const SizedBox(height: 16),
 
- // Stats row (matches reference image)
+ // Stats row
  Row(
  children: [
  _CourseStat(
@@ -151,13 +207,13 @@ class CourseDetailScreen extends StatelessWidget {
  ),
  _CourseStat(
  icon: Icons.menu_book_rounded,
- value: '${course.lessonCount}',
+ value: '${widget.course.lessonCount}',
  label: 'Lessons',
  color: AppColors.purple400,
  ),
  _CourseStat(
  icon: Icons.signal_cellular_alt_rounded,
- value: course.level,
+ value: widget.course.level,
  label: 'Level',
  color: AppColors.successGreen,
  ),
@@ -166,7 +222,7 @@ class CourseDetailScreen extends StatelessWidget {
 
  const SizedBox(height: 16),
 
- // Progress
+ // Real progress
  AppCard(
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,24 +232,29 @@ class CourseDetailScreen extends StatelessWidget {
  children: [
  Text('Course Progress',
  style: AppTypography.h4()),
- Text('0%',
+ Text('$pct%',
  style: AppTypography.label(
  color: AppColors.purple400)),
  ],
  ),
  const SizedBox(height: 4),
- Text('0 of ${course.lessonCount} lessons completed',
+ Text('$_completedLessons of ${widget.course.lessonCount} lessons completed',
  style: AppTypography.bodyMd()),
  const SizedBox(height: 10),
  ClipRRect(
  borderRadius: BorderRadius.circular(
  AppSpacing.radiusFull),
- child: LinearProgressIndicator(
- value: 0,
+ child: TweenAnimationBuilder<double>(
+ tween: Tween(begin: 0, end: _progress),
+ duration: AppMotion.slow,
+ curve: AppMotion.easeOut,
+ builder: (_, v, __) => LinearProgressIndicator(
+ value: v,
  backgroundColor: AppColors.border,
  valueColor: AlwaysStoppedAnimation(
- course.accentColor),
+ widget.course.accentColor),
  minHeight: 6,
+ ),
  ),
  ),
  ],
@@ -206,7 +267,7 @@ class CourseDetailScreen extends StatelessWidget {
  ),
  ),
 
- // Lesson list header
+ // Tab bar
  SliverToBoxAdapter(
  child: DefaultTabController(
  length: 2,
@@ -238,18 +299,12 @@ class CourseDetailScreen extends StatelessWidget {
  padding: const EdgeInsets.only(bottom: 10),
  child: _LessonTile(
  index: i,
- lesson: course.lessons[i],
- accentColor: course.accentColor,
- onTap: () async {
- await Navigator.push(
- context,
- MaterialPageRoute(builder: (_) => LessonScreen(
- course: course, lessonIndex: i)),
- );
- },
+ lesson: widget.course.lessons[i],
+ accentColor: widget.course.accentColor,
+ onTap: () => _openLesson(i),
  ),
  ),
- childCount: course.lessons.length,
+ childCount: widget.course.lessons.length,
  ),
  ),
  ),
@@ -265,11 +320,7 @@ class CourseDetailScreen extends StatelessWidget {
  child: PrimaryBtn(
  label: 'Continue Learning',
  icon: Icons.play_arrow_rounded,
- onTap: () async {
- await Navigator.push(context,
- MaterialPageRoute(builder: (_) =>
- LessonScreen(course: course, lessonIndex: 0)));
- },
+ onTap: () => _openLesson(0),
  ),
  ),
  );
@@ -487,8 +538,17 @@ class _LessonScreenState extends State<LessonScreen> {
  child: IconButton(
  icon: const Icon(Icons.bookmark_border_rounded,
  color: AppColors.textSecondary),
- onPressed: () {},
- tooltip: 'Bookmark',
+ onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+ SnackBar(
+ content: Text('Go to the course page to bookmark',
+ style: AppTypography.body(color: Colors.white)),
+ backgroundColor: AppColors.purple700,
+ behavior: SnackBarBehavior.floating,
+ shape: RoundedRectangleBorder(
+ borderRadius: BorderRadius.circular(AppSpacing.radiusMd)),
+ duration: const Duration(seconds: 2),
+ )),
+ tooltip: 'Bookmark course',
  ),
  ),
  ],
