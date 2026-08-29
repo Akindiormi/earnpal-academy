@@ -1,8 +1,8 @@
-name: Build EarnPal APK
+name: Build Evermore APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, evermore-rebrand ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Generate app icons
+        run: dart run flutter_launcher_icons
+
       - name: Decode keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/earnpal-keystore.p12
@@ -54,13 +57,13 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: earnpal-signed-apk
+          name: evermore-signed-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
-          name: earnpal-signed-aab
+          name: evermore-signed-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30

@@ -1,576 +1,543 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../../theme/app_theme.dart';
-import '../../services/user_service.dart';
-import '../../widgets/common/app_cards.dart';
-import '../../widgets/buttons/app_buttons.dart';
-import '../auth/auth_screens.dart';
-
-const _kWebsite = 'https://earnpalsolutions.com';
+import '../../core/theme/evermore_theme.dart';
+import '../../core/widgets/evermore_background.dart';
+import '../../core/widgets/evermore_mark.dart';
+import '../../data/growth_data.dart';
+import '../../services/progress_service.dart';
+import '../../widgets/avatar_picker.dart';
+import '../challenges/challenges_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
- const ProfileScreen({super.key});
- @override
- State<ProfileScreen> createState() => _ProfileScreenState();
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
- Map<String, dynamic> _user = {};
- bool _loading = true;
+  int xp = 0;
+  int streak = 0;
+  int lessons = 0;
+  int challenges = 0;
+  List<String> goals = [];
+  String name = '';
+  String? photoPath;
 
- @override
- void initState() { super.initState(); _load(); }
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
 
- @override
- void didChangeDependencies() {
- super.didChangeDependencies();
- _load();
- }
+  Future<void> _load() async {
+    final service = ProgressService();
+    final completedLessons = await service.completedLessons();
+    final completedChallenges = await service.completedChallenges();
+    final loadedGoals = await service.getGoals();
+    final loadedXp = await service.getXp();
+    final loadedStreak = await service.getStreak();
+    final loadedName = await service.getProfileName();
+    final loadedPhoto = await service.getProfilePhotoPath();
 
- Future<void> _load() async {
- final user = await UserService.getUser();
- if (mounted) setState(() { _user = user; _loading = false; });
- }
+    if (!mounted) return;
 
- @override
- Widget build(BuildContext context) {
- if (_loading) {
- return const Scaffold(
- backgroundColor: AppColors.bg,
- body: Center(child: CircularProgressIndicator(
- color: AppColors.purple500)),
- );
- }
+    setState(() {
+      xp = loadedXp;
+      streak = loadedStreak;
+      lessons = completedLessons.length;
+      challenges = completedChallenges.length;
+      goals = loadedGoals;
+      name = loadedName;
+      photoPath = loadedPhoto;
+    });
+  }
 
- final name = _user['name'] as String? ?? 'Learner';
- final email = _user['email'] as String? ?? '';
- final bio = _user['bio'] as String? ?? '';
- final xp = _user['xp'] as int? ?? 0;
- final streak = _user['streak'] as int? ?? 0;
- final badges = List<String>.from(_user['badges'] ?? []);
- final lessons = (_user['lessonsRead'] as List?)?.length ?? 0;
- final avatar = _user['avatarIndex'] as int? ?? 0;
+  Future<void> _openEditProfile() async {
+    final service = ProgressService();
+    final controller = TextEditingController(text: name);
+    String? draftPhoto = photoPath;
 
- return Scaffold(
- backgroundColor: AppColors.bg,
- body: CustomScrollView(
- physics: const BouncingScrollPhysics(),
- slivers: [
- // Header
- SliverToBoxAdapter(
- child: SafeArea(
- child: Padding(
- padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
- child: Row(
- children: [
- Text('Profile',
- style: AppTypography.h1()
- .copyWith(fontWeight: FontWeight.w800)),
- const Spacer(),
- IconButton(
- icon: const Icon(Icons.settings_outlined,
- color: AppColors.textSecondary),
- onPressed: () => _showSettings(context),
- tooltip: 'Settings',
- ),
- ],
- ),
- ),
- ),
- ),
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white.withValues(alpha: .96),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                10,
+                20,
+                20 + MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 20),
+                      decoration: BoxDecoration(
+                        color: EvermoreTheme.divider,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  const Text(
+                    'Edit profile',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 20),
+                  Center(
+                    child: AvatarPicker(
+                      photoPath: draftPhoto,
+                      name: controller.text,
+                      size: 96,
+                      onChanged: (path) => setSheetState(() => draftPhoto = path),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Your name',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: controller,
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: (_) => setSheetState(() {}),
+                    decoration: const InputDecoration(
+                      hintText: 'e.g. Akin Diormi',
+                      prefixIcon: Icon(Icons.badge_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: controller.text.trim().isEmpty
+                          ? null
+                          : () async {
+                              await service.saveProfileName(controller.text.trim());
+                              if (draftPhoto != null) {
+                                await service.saveProfilePhotoPath(draftPhoto!);
+                              } else {
+                                await service.clearProfilePhoto();
+                              }
+                              if (sheetContext.mounted) {
+                                Navigator.pop(sheetContext);
+                              }
+                            },
+                      icon: const Icon(Icons.check_rounded, size: 18),
+                      label: const Text(
+                        'Save changes',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: EvermoreTheme.primary,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(17),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
 
- // Profile card
- SliverPadding(
- padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
- sliver: SliverToBoxAdapter(
- child: AppCard(
- child: Column(
- children: [
- Row(
- children: [
- // Avatar
- Container(
- width: 64, height: 64,
- decoration: BoxDecoration(
- color: kAvatars[avatar]['color'] as Color,
- shape: BoxShape.circle,
- border: Border.all(
- color: AppColors.purple400, width: 2),
- ),
- child: Icon(
- kAvatars[avatar]['icon'] as IconData,
- color: Colors.white, size: 32),
- ),
- const SizedBox(width: 14),
- Expanded(
- child: Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Text(name, style: AppTypography.h3()),
- if (email.isNotEmpty)
- Text(email,
- style: AppTypography.bodyMd()),
- if (bio.isNotEmpty)
- Text(bio,
- style: AppTypography.bodyMd(),
- maxLines: 2,
- overflow: TextOverflow.ellipsis),
- ],
- ),
- ),
- const Icon(Icons.chevron_right_rounded,
- color: AppColors.textMuted, size: 20),
- ],
- ),
+    controller.dispose();
+    await _load();
+  }
 
- ],
- ),
- ),
- ),
- ),
+  Future<void> _savePhoto(String? path) async {
+    if (path != null) {
+      await ProgressService().saveProfilePhotoPath(path);
+    } else {
+      await ProgressService().clearProfilePhoto();
+    }
+    await _load();
+  }
 
- // Statistics
- SliverPadding(
- padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
- sliver: SliverToBoxAdapter(
- child: Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Row(
- children: [
- Text('Statistics', style: AppTypography.h3()),
- const Spacer(),
- TextButton(
- onPressed: () {},
- child: Text('View all',
- style: AppTypography.label(
- color: AppColors.purple400)),
- ),
- ],
- ),
- const SizedBox(height: 10),
- Row(
- children: [
- StatChip(icon: Icons.bolt_rounded,
- value: '$xp',
- label: 'Total XP',
- gradient: AppColors.xpGradient),
- const SizedBox(width: 8),
- StatChip(icon: Icons.local_fire_department_rounded,
- value: '$streak',
- label: 'Day Streak',
- gradient: AppColors.streakGradient),
- const SizedBox(width: 8),
- StatChip(icon: Icons.menu_book_rounded,
- value: '$lessons',
- label: 'Courses',
- gradient: AppColors.primaryGradient),
- ],
- ),
- ],
- ),
- ),
- ),
+  @override
+  Widget build(BuildContext context) {
+    final displayName = name.isEmpty ? 'Evermore member' : name;
+    final totalLessons = growthPillars.fold<int>(
+      0,
+      (sum, pillar) => sum + pillar.lessons.length,
+    );
+    final overall = totalLessons == 0
+        ? 0.0
+        : (lessons / totalLessons).clamp(0.0, 1.0).toDouble();
 
- // XP Progress
- SliverPadding(
- padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
- sliver: SliverToBoxAdapter(
- child: XPProgressBar(xp: xp),
- ),
- ),
-
- // Achievements
- SliverPadding(
- padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
- sliver: SliverToBoxAdapter(
- child: Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Row(
- children: [
- Text('Achievements', style: AppTypography.h3()),
- const Spacer(),
- TextButton(
- onPressed: () {},
- child: Text('View all',
- style: AppTypography.label(
- color: AppColors.purple400)),
- ),
- ],
- ),
- const SizedBox(height: 10),
- badges.isEmpty
- ? AppCard(
- child: EmptyState(
- icon: Icons.emoji_events_outlined,
- title: 'No badges yet',
- subtitle:
- 'Complete lessons to earn your first badge!',
- ),
- )
- : SizedBox(
- height: 88,
- child: ListView.separated(
- scrollDirection: Axis.horizontal,
- itemCount: badges.length,
- separatorBuilder: (_, __) =>
- const SizedBox(width: 10),
- itemBuilder: (_, i) =>
- _BadgeChip(id: badges[i]),
- ),
- ),
- ],
- ),
- ),
- ),
-
- // Quick links
- SliverPadding(
- padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
- sliver: SliverToBoxAdapter(
- child: Column(
- children: [
- _ProfileTile(
- icon: Icons.school_rounded,
- color: AppColors.purple400,
- label: 'My Certificates',
- subtitle: 'Coming soon',
- onTap: () {},
- ),
- const SizedBox(height: 8),
- _ProfileTile(
- icon: Icons.bookmark_rounded,
- color: AppColors.xpGold,
- label: 'Saved Courses',
- subtitle: 'Courses you bookmarked',
- onTap: () {},
- ),
- ],
- ),
- ),
- ),
-
- // Logout
- SliverPadding(
- padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
- sliver: SliverToBoxAdapter(
- child: GhostBtn(
- label: 'Log Out',
- onTap: () => _confirmLogout(context),
- ),
- ),
- ),
- ],
- ),
- );
- }
-
- void _showSettings(BuildContext context) {
- showModalBottomSheet(
- context: context,
- isScrollControlled: true,
- backgroundColor: Colors.transparent,
- builder: (_) => _SettingsSheet(),
- );
- }
-
- void _confirmLogout(BuildContext context) {
- showDialog(
- context: context,
- builder: (_) => AlertDialog(
- backgroundColor: AppColors.bgCard,
- shape: RoundedRectangleBorder(
- borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
- title: Text('Log Out?', style: AppTypography.h3()),
- content: Text('You can always come back.',
- style: AppTypography.body()),
- actions: [
- TextButton(
- onPressed: () => Navigator.pop(context),
- child: Text('Cancel',
- style: AppTypography.label(color: AppColors.textMuted)),
- ),
- ElevatedButton(
- style: ElevatedButton.styleFrom(
- backgroundColor: AppColors.errorRed),
- onPressed: () async {
- await UserService.logout();
- if (mounted) {
- Navigator.of(context).pushNamedAndRemoveUntil(
- '/welcome', (_) => false);
- }
- },
- child: Text('Log Out',
- style: AppTypography.label(color: Colors.white)),
- ),
- ],
- ),
- );
- }
+    return EvermoreBackground(
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 125),
+          children: [
+            const Text(
+              'My growth',
+              style: TextStyle(fontSize: 29, fontWeight: FontWeight.w800, letterSpacing: -.8),
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              'Your progress through the Evermore program.',
+              style: TextStyle(color: EvermoreTheme.muted, fontSize: 13.5),
+            ),
+            const SizedBox(height: 22),
+            Container(
+              padding: const EdgeInsets.all(22),
+              decoration: EvermoreTheme.glassCard(
+                radius: 29,
+                color: Colors.white.withValues(alpha: .75),
+              ),
+              child: Column(
+                children: [
+                  Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      Container(
+                        width: 92,
+                        height: 92,
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: EvermoreTheme.logoGradient,
+                          boxShadow: EvermoreTheme.floatingShadow,
+                        ),
+                        child: AvatarPicker(
+                          photoPath: photoPath,
+                          name: name,
+                          size: 86,
+                          onChanged: _savePhoto,
+                        ),
+                      ),
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: EvermoreTheme.primary.withValues(alpha: .15),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt_rounded,
+                          size: 14,
+                          color: EvermoreTheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    displayName,
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 5),
+                  const Text(
+                    'Keep learning. Keep applying. Keep becoming.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 10.5, color: EvermoreTheme.muted),
+                  ),
+                  const SizedBox(height: 15),
+                  OutlinedButton.icon(
+                    onPressed: _openEditProfile,
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: const Text(
+                      'Edit profile',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: EvermoreTheme.primary,
+                      side: BorderSide(
+                        color: EvermoreTheme.primary.withValues(alpha: .45),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(child: _StatCard(Icons.bolt_rounded, '$xp', 'XP')),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatCard(
+                    Icons.local_fire_department_rounded,
+                    '$streak',
+                    'Day streak',
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatCard(Icons.menu_book_rounded, '$lessons', 'Lessons'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: EvermoreTheme.glassCard(
+                radius: 24,
+                color: Colors.white.withValues(alpha: .7),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 62,
+                    height: 62,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: overall),
+                      duration: const Duration(milliseconds: 900),
+                      builder: (_, value, __) {
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            CircularProgressIndicator(
+                              value: 1,
+                              strokeWidth: 6,
+                              color: EvermoreTheme.primary.withValues(alpha: .08),
+                            ),
+                            CircularProgressIndicator(
+                              value: value,
+                              strokeWidth: 6,
+                              strokeCap: StrokeCap.round,
+                              color: EvermoreTheme.primary,
+                            ),
+                            Text(
+                              '${(value * 100).round()}%',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Program completion',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Every lesson moves you forward. Keep your streak alive.',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: EvermoreTheme.muted,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'My focus areas',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                if (goals.isNotEmpty)
+                  Text(
+                    '${goals.length}',
+                    style: const TextStyle(
+                      color: EvermoreTheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 11),
+            if (goals.isEmpty)
+              const Text(
+                'Your focus areas will appear here after onboarding.',
+                style: TextStyle(fontSize: 11, color: EvermoreTheme.muted),
+              )
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: goals
+                    .map(
+                      (goal) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: EvermoreTheme.primary.withValues(alpha: .07),
+                          borderRadius: BorderRadius.circular(100),
+                          border: Border.all(
+                            color: EvermoreTheme.primary.withValues(alpha: .1),
+                          ),
+                        ),
+                        child: Text(
+                          goal,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: EvermoreTheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            const SizedBox(height: 22),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(23),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ChallengesScreen(),
+                    ),
+                  );
+                },
+                child: Ink(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: EvermoreTheme.heroGradient,
+                    borderRadius: BorderRadius.circular(23),
+                  ),
+                  child: const Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'KEEP BUILDING',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 9,
+                                letterSpacing: 1,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            SizedBox(height: 5),
+                            Text(
+                              'Put your learning into action.',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: EvermoreTheme.softGradient,
+                borderRadius: BorderRadius.circular(23),
+              ),
+              child: const Stack(
+                children: [
+                  Positioned(
+                    right: -8,
+                    bottom: -10,
+                    child: Opacity(
+                      opacity: .12,
+                      child: EvermoreMark(size: 80),
+                    ),
+                  ),
+                  Text(
+                    'Growth is not one big transformation. It is the result of learning, applying, reflecting and repeating.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.55,
+                      color: EvermoreTheme.text,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _BadgeChip extends StatelessWidget {
- final String id;
- const _BadgeChip({required this.id});
+class _StatCard extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
 
- static const _data = {
- 'first_lesson': (Icons.star_rounded, AppColors.xpGold, 'First Lesson'),
- 'five_lessons': (Icons.auto_awesome_rounded, AppColors.purple400, 'Quick Learner'),
- 'ten_lessons': (Icons.local_fire_department_rounded, AppColors.streakOrange, '10 Lessons'),
- 'xp_100': (Icons.bolt_rounded, AppColors.xpGold, '100 XP'),
- 'xp_500': (Icons.emoji_events_rounded, AppColors.purple400, '500 XP'),
- 'xp_1000': (Icons.military_tech_rounded, AppColors.errorRed, '1K XP'),
- 'streak_3': (Icons.local_fire_department_rounded, AppColors.streakOrange, '3 Day'),
- 'streak_7': (Icons.whatshot_rounded, AppColors.streakOrange, '7 Day'),
- 'streak_30': (Icons.whatshot_rounded, AppColors.errorRed, '30 Day'),
- };
+  const _StatCard(this.icon, this.value, this.label);
 
- @override
- Widget build(BuildContext context) {
- final d = _data[id];
- if (d == null) return const SizedBox.shrink();
- return Container(
- width: 80,
- padding: const EdgeInsets.all(10),
- decoration: BoxDecoration(
- color: d.$2.withOpacity(0.1),
- borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
- border: Border.all(color: d.$2.withOpacity(0.3)),
- ),
- child: Column(
- mainAxisAlignment: MainAxisAlignment.center,
- children: [
- Icon(d.$1, color: d.$2, size: 28),
- const SizedBox(height: 4),
- Text(d.$3, style: AppTypography.micro(),
- textAlign: TextAlign.center),
- ],
- ),
- );
- }
-}
-
-class _ProfileTile extends StatelessWidget {
- final IconData icon;
- final Color color;
- final String label, subtitle;
- final VoidCallback onTap;
-
- const _ProfileTile({required this.icon, required this.color,
- required this.label, required this.subtitle, required this.onTap});
-
- @override
- Widget build(BuildContext context) {
- return TapScaleWidget(
- onTap: onTap,
- child: Container(
- height: 68,
- padding: const EdgeInsets.symmetric(horizontal: 14),
- decoration: BoxDecoration(
- color: AppColors.bgCard,
- borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
- border: Border.all(color: AppColors.border),
- ),
- child: Row(
- children: [
- Container(
- width: 40, height: 40,
- decoration: BoxDecoration(
- color: color.withOpacity(0.12),
- borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
- ),
- child: Icon(icon, color: color, size: 20),
- ),
- const SizedBox(width: 12),
- Expanded(
- child: Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- mainAxisAlignment: MainAxisAlignment.center,
- children: [
- Text(label, style: AppTypography.label()),
- Text(subtitle, style: AppTypography.bodyMd()),
- ],
- ),
- ),
- const Icon(Icons.chevron_right_rounded,
- color: AppColors.textMuted, size: 18),
- ],
- ),
- ),
- );
- }
-}
-
-class _SettingsSheet extends StatelessWidget {
- Future<void> _launch(String url) async {
- final uri = Uri.parse(url);
- if (await canLaunchUrl(uri)) {
- await launchUrl(uri, mode: LaunchMode.externalApplication);
- }
- }
-
- @override
- Widget build(BuildContext context) {
- return Container(
- height: MediaQuery.of(context).size.height * 0.65,
- decoration: const BoxDecoration(
- color: AppColors.bgCard,
- borderRadius: BorderRadius.only(
- topLeft: Radius.circular(AppSpacing.radiusXxl),
- topRight: Radius.circular(AppSpacing.radiusXxl),
- ),
- ),
- child: Column(
- children: [
- Container(
- width: 36, height: 4,
- margin: const EdgeInsets.only(top: 12),
- decoration: BoxDecoration(
- color: AppColors.border,
- borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
- ),
- ),
- Padding(
- padding: const EdgeInsets.all(20),
- child: Text('Settings', style: AppTypography.h2()),
- ),
- Expanded(
- child: ListView(
- padding: const EdgeInsets.symmetric(horizontal: 20),
- children: [
- _SettingsTile(icon: Icons.language_rounded,
- label: 'Visit Website',
- color: AppColors.purple400,
- onTap: () => _launch(_kWebsite)),
- const SizedBox(height: 8),
- _SettingsTile(icon: Icons.privacy_tip_outlined,
- label: 'Privacy Policy',
- color: AppColors.successGreen,
- onTap: () => _showPrivacy(context)),
- const SizedBox(height: 8),
- _SettingsTile(icon: Icons.info_outline_rounded,
- label: 'About EarnPal',
- color: AppColors.infoBlue,
- onTap: () => _showAbout(context)),
- const SizedBox(height: 24),
- Center(
- child: Column(
- children: [
- Text('EarnPal v2.0',
- style: AppTypography.caption()),
- Text('Free educational app · No fees, no payments',
- style: AppTypography.micro()),
- ],
- ),
- ),
- ],
- ),
- ),
- ],
- ),
- );
- }
-
- void _showPrivacy(BuildContext context) {
- showDialog(
- context: context,
- builder: (_) => AlertDialog(
- backgroundColor: AppColors.bgCard,
- shape: RoundedRectangleBorder(
- borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
- title: Text('Privacy Policy', style: AppTypography.h3()),
- content: SingleChildScrollView(
- child: Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Text('EarnPal is a free educational app.',
- style: AppTypography.body()),
- const SizedBox(height: 8),
- Text('• We do not collect personal data\n'
- '• No user information is shared\n'
- '• Progress is saved locally on your device only\n'
- '• No payments, subscriptions, or fees\n'
- '• Telegram links open an external community platform',
- style: AppTypography.body()),
- ],
- ),
- ),
- actions: [
- ElevatedButton(
- onPressed: () => Navigator.pop(context),
- child: const Text('Got it'),
- ),
- ],
- ),
- );
- }
-
- void _showAbout(BuildContext context) {
- showDialog(
- context: context,
- builder: (_) => AlertDialog(
- backgroundColor: AppColors.bgCard,
- shape: RoundedRectangleBorder(
- borderRadius: BorderRadius.circular(AppSpacing.radiusXl)),
- title: Text('About EarnPal', style: AppTypography.h3()),
- content: Text(
- 'EarnPal is a free digital skills education platform '
- 'built for African learners.\n\n'
- 'Our mission: provide accessible, practical digital education '
- 'that equips individuals with skills to build sustainable '
- 'online careers.\n\n'
- 'Version 2.0 · Built with Flutter',
- style: AppTypography.body(),
- ),
- actions: [
- ElevatedButton(
- onPressed: () => Navigator.pop(context),
- child: const Text('Close'),
- ),
- ],
- ),
- );
- }
-}
-
-class _SettingsTile extends StatelessWidget {
- final IconData icon;
- final String label;
- final Color color;
- final VoidCallback onTap;
-
- const _SettingsTile({required this.icon, required this.label,
- required this.color, required this.onTap});
-
- @override
- Widget build(BuildContext context) => TapScaleWidget(
- onTap: onTap,
- child: Container(
- height: 56,
- padding: const EdgeInsets.symmetric(horizontal: 14),
- decoration: BoxDecoration(
- color: AppColors.bgElevated,
- borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
- border: Border.all(color: AppColors.border),
- ),
- child: Row(
- children: [
- Container(
- width: 36, height: 36,
- decoration: BoxDecoration(
- color: color.withOpacity(0.12),
- borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
- ),
- child: Icon(icon, color: color, size: 18),
- ),
- const SizedBox(width: 12),
- Text(label, style: AppTypography.label()),
- const Spacer(),
- const Icon(Icons.chevron_right_rounded,
- color: AppColors.textMuted, size: 18),
- ],
- ),
- ),
- );
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: EvermoreTheme.glassCard(
+        radius: 18,
+        color: Colors.white.withValues(alpha: .72),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              gradient: EvermoreTheme.softGradient,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 15, color: EvermoreTheme.primary),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 9, color: EvermoreTheme.muted),
+          ),
+        ],
+      ),
+    );
+  }
 }
