@@ -1,67 +1,98 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'theme/app_theme.dart';
-import 'services/user_service.dart';
-import 'screens/splash/splash_screen.dart';
+import 'core/theme/evermore_theme.dart';
+import 'core/widgets/evermore_background.dart';
+import 'core/widgets/evermore_mark.dart';
+import 'services/progress_service.dart';
 import 'screens/onboarding/onboarding_screen.dart';
-import 'screens/auth/auth_screens.dart';
 import 'screens/home/home_screen.dart';
-import 'screens/courses/courses_screen.dart';
+import 'screens/learn/learn_screen.dart';
 import 'screens/community/community_screen.dart';
 import 'screens/profile/profile_screen.dart';
-import 'widgets/nav/app_nav_bar.dart';
+import 'widgets/evermore_navigation.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
-
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: AppColors.bgCard,
-    systemNavigationBarIconBrightness: Brightness.light,
-  ));
-
-  runApp(const EarnPalApp());
+  runApp(const EvermoreApp());
 }
 
-class EarnPalApp extends StatelessWidget {
-  const EarnPalApp({super.key});
+class EvermoreApp extends StatelessWidget {
+  const EvermoreApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'EarnPal',
+      title: 'Evermore',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.theme,
-      routes: {
-        '/onboarding': (_) => const OnboardingScreen(),
-        '/welcome':    (_) => const WelcomeScreen(),
-        '/signup':     (_) => const SignUpScreen(),
-        '/login':      (_) => const LoginScreen(),
-        '/main':       (_) => const MainShell(),
-      },
-      home: const SplashScreen(),
+      theme: EvermoreTheme.theme(),
+      home: const AppGate(),
     );
+  }
+}
+
+class AppGate extends StatefulWidget {
+  const AppGate({super.key});
+
+  @override
+  State<AppGate> createState() => _AppGateState();
+}
+
+class _AppGateState extends State<AppGate> {
+  bool? onboarded;
+
+  @override
+  void initState() {
+    super.initState();
+    ProgressService().hasCompletedOnboarding().then((value) {
+      if (mounted) setState(() => onboarded = value);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (onboarded == null) {
+      return Scaffold(
+        body: EvermoreBackground(
+          child: Center(
+            child: SizedBox(
+              width: 76,
+              height: 76,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: EvermoreTheme.logoGradient,
+                  borderRadius: const BorderRadius.all(Radius.circular(24)),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(18),
+                  child: EvermoreMark(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return onboarded!
+        ? const MainShell()
+        : OnboardingScreen(
+            onComplete: () => setState(() => onboarded = true),
+          );
   }
 }
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
+
   @override
   State<MainShell> createState() => _MainShellState();
 }
 
 class _MainShellState extends State<MainShell> {
-  int _index = 0;
+  int index = 0;
 
-  final List<Widget> _screens = const [
+  final screens = const [
     HomeScreen(),
-    CoursesScreen(),
+    LearnScreen(),
     CommunityScreen(),
     ProfileScreen(),
   ];
@@ -69,10 +100,11 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
-      bottomNavigationBar: AppNavBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
+      extendBody: true,
+      body: IndexedStack(index: index, children: screens),
+      bottomNavigationBar: EvermoreNavigation(
+        selectedIndex: index,
+        onDestinationSelected: (value) => setState(() => index = value),
       ),
     );
   }
